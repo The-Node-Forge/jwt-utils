@@ -4,6 +4,34 @@ description: A detailed changelog.
 sidebar_position: 5
 ---
 
+### v2.2.0 - 2026-12-11
+
+#### Bug Fixes
+
+- **Packaging:** `import` (ESM) works. Every earlier release shipped CommonJS code
+  under the `.mjs` entry points, so `import ... from '@the-node-forge/jwt-utils'`
+  failed with `Cannot find module './jwt.js'`. The declared type files also did not
+  exist, so strict TypeScript projects failed with `TS7016`. Both now resolve for
+  `import` and `require` on every entry point; import paths are unchanged.
+- **TypeScript:** Declarations resolve in strict projects. `@types/jsonwebtoken` is
+  now a dependency (it was dev-only, so `TokenOptions` lost every sign option and
+  `subject` etc. were rejected), declarations no longer need `esModuleInterop`, and
+  `middleware/*` imports have types under `moduleResolution: node10`.
+- **Core:** `generateTokens` applies every `TokenOptions` sign option (`subject`,
+  `jwtid`, `notBefore`, `keyid`, ...) to both tokens. Previously only `algorithm`,
+  `audience` and `issuer` were used and the rest were silently dropped.
+  `accessExpiresIn` / `refreshExpiresIn` still take precedence over `expiresIn`.
+- **Koa Middleware:** `authenticateRefreshToken` no longer forces `ctx.status = 200`,
+  so unhandled requests get Koa's normal `404` instead of an empty `200`.
+
+#### Improvements
+
+- **Logging:** `verifyToken` and `verifyRefreshToken` no longer write to
+  `console.error` for every rejected token, which let clients flood application logs.
+  Pass the new optional `onError(error)` in `VerifyTokenOptions` (accepted by every
+  middleware) to receive the rejection reason, e.g. `TokenExpiredError`. **Behavior
+  change:** if you relied on the library's own log line, add `onError`.
+
 ### v2.1.0 - 2026-10-30
 
 #### Improvements
