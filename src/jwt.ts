@@ -1,9 +1,14 @@
-import jwt, { Algorithm, SignOptions } from 'jsonwebtoken';
+import jwt from 'jsonwebtoken';
+import type { Algorithm, JwtPayload, SignOptions } from 'jsonwebtoken';
 
 /** HMAC algorithms; the only ones valid for the shared-secret API of this library. */
 const HMAC_ALGORITHMS: Algorithm[] = ['HS256', 'HS384', 'HS512'];
 
-function verifyWith(token: string, secret: string, options?: VerifyTokenOptions) {
+function verifyWith(
+  token: string,
+  secret: string,
+  options?: VerifyTokenOptions,
+): string | JwtPayload | null {
   try {
     return jwt.verify(token, secret, {
       audience: options?.audience,
@@ -34,7 +39,7 @@ export interface VerifyTokenOptions {
   audience?: string;
   issuer?: string;
   /** Called with the reason a token was rejected (e.g. `TokenExpiredError`). Nothing is logged otherwise. */
-  onError?: (error: Error) => void;
+  onError?: (_error: Error) => void;
 }
 
 export interface TokenOptions extends SignOptions {
@@ -110,7 +115,7 @@ export function verifyToken(
   token: string,
   accessSecret: string,
   options?: VerifyTokenOptions,
-) {
+): string | JwtPayload | null {
   return verifyWith(token, accessSecret, options);
 }
 
@@ -126,6 +131,6 @@ export function verifyRefreshToken(
   token: string,
   refreshSecret: string,
   options?: VerifyTokenOptions,
-) {
+): string | JwtPayload | null {
   return verifyWith(token, refreshSecret, options);
 }
