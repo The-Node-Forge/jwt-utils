@@ -3,6 +3,23 @@ import jwt, { Algorithm, SignOptions } from 'jsonwebtoken';
 /** HMAC algorithms; the only ones valid for the shared-secret API of this library. */
 const HMAC_ALGORITHMS: Algorithm[] = ['HS256', 'HS384', 'HS512'];
 
+function verifyWith(token: string, secret: string, options?: VerifyTokenOptions) {
+  try {
+    return jwt.verify(token, secret, {
+      audience: options?.audience,
+      issuer: options?.issuer,
+      algorithms: HMAC_ALGORITHMS,
+    });
+  } catch (err) {
+    try {
+      options?.onError?.(err as Error);
+    } catch {
+      // a failing error reporter must not turn a rejected token into a thrown error
+    }
+    return null;
+  }
+}
+
 export interface TokenPayload {
   id: string;
   role: string;
@@ -16,6 +33,8 @@ export interface TokenPayload {
 export interface VerifyTokenOptions {
   audience?: string;
   issuer?: string;
+  /** Called with the reason a token was rejected (e.g. `TokenExpiredError`). Nothing is logged otherwise. */
+  onError?: (error: Error) => void;
 }
 
 export interface TokenOptions extends SignOptions {
@@ -84,7 +103,7 @@ export function generateTokens(
  *
  * @param token - The JWT to verify.
  * @param accessSecret - Secret the access token was signed with.
- * @param options - Optional expected `audience` and `issuer`.
+ * @param options - Optional expected `audience` and `issuer`, and an `onError` callback.
  * @returns The decoded payload, or `null` if verification fails.
  */
 export function verifyToken(
@@ -92,16 +111,7 @@ export function verifyToken(
   accessSecret: string,
   options?: VerifyTokenOptions,
 ) {
-  try {
-    return jwt.verify(token, accessSecret, {
-      audience: options?.audience,
-      issuer: options?.issuer,
-      algorithms: HMAC_ALGORITHMS,
-    });
-  } catch (err: any) {
-    console.error('❌ JWT Verification Error:', err.message);
-    return null;
-  }
+  return verifyWith(token, accessSecret, options);
 }
 
 /**
@@ -109,7 +119,7 @@ export function verifyToken(
  *
  * @param token - The JWT to verify.
  * @param refreshSecret - Secret the refresh token was signed with.
- * @param options - Optional expected `audience` and `issuer`.
+ * @param options - Optional expected `audience` and `issuer`, and an `onError` callback.
  * @returns The decoded payload, or `null` if verification fails.
  */
 export function verifyRefreshToken(
@@ -117,14 +127,5 @@ export function verifyRefreshToken(
   refreshSecret: string,
   options?: VerifyTokenOptions,
 ) {
-  try {
-    return jwt.verify(token, refreshSecret, {
-      audience: options?.audience,
-      issuer: options?.issuer,
-      algorithms: HMAC_ALGORITHMS,
-    });
-  } catch (err: any) {
-    console.error('❌ JWT Refresh Token Verification Error:', err.message);
-    return null;
-  }
+  return verifyWith(token, refreshSecret, options);
 }
