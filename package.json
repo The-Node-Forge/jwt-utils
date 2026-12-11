@@ -38,6 +38,13 @@
   },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "middleware/*": [
+        "dist/middleware/*.d.ts"
+      ]
+    }
+  },
   "scripts": {
     "test": "jest",
     "test:watch": "jest --watch",
@@ -54,7 +61,7 @@
     "docs:start": "npm run docs:generate && cd docs && npm start",
     "docs:clean": "rm -rf docs/build && npm run docs:generate && npm run docs:build",
     "docs:deploy": "cd docs && npm run deploy",
-    "test:package": "npm run build && node scripts/verify-package.mjs && tsc -p tests/package/tsconfig.json"
+    "test:package": "npm run build && node scripts/verify-package.mjs && tsc -p tests/package/tsconfig.json && node scripts/verify-tarball.mjs"
   },
   "repository": {
     "type": "git",
@@ -120,7 +127,6 @@
     "@nestjs/core": "^11.0.10",
     "@types/express": "^5.0.0",
     "@types/jest": "^29.5.14",
-    "@types/jsonwebtoken": "^9.0.8",
     "@types/koa": "^2.15.0",
     "@types/supertest": "^7.2.1",
     "@typescript-eslint/eslint-plugin": "^6.21.0",
@@ -178,6 +184,7 @@
     }
   },
   "dependencies": {
+    "@types/jsonwebtoken": "^9.0.10",
     "jsonwebtoken": "^9.0.2"
   }
 }
