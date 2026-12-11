@@ -70,6 +70,15 @@ console.log('Decoded Access Token:', decodedAccess);
 console.log('Decoded Refresh Token:', decodedRefresh);
 ```
 
+Rejected tokens return `null` and are not logged. To find out why a token was
+rejected (e.g. `TokenExpiredError`), pass `onError`; every middleware accepts it too:
+
+```ts
+const decoded = verifyToken(accessToken, accessSecret, {
+  onError: (err) => logger.debug({ reason: err.name }, 'token rejected'),
+});
+```
+
 ### Verifying a Refresh Token
 
 ```ts

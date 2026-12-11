@@ -95,7 +95,6 @@ export function authenticateRefreshToken(
     }
 
     ctx.state.user = user;
-    ctx.status = 200;
     await next();
   };
 }
