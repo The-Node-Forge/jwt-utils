@@ -1,4 +1,4 @@
-import { Algorithm } from 'jsonwebtoken';
+import jwt, { Algorithm, JwtPayload } from 'jsonwebtoken';
 
 import {
   generateTokens,
@@ -53,6 +53,36 @@ describe('JWT Utility Functions', () => {
 
     expect(typeof customTokens.accessToken).toBe('string');
     expect(typeof customTokens.refreshToken).toBe('string');
+  });
+
+  test('passes other sign options (subject, jwtid, notBefore) to both tokens', () => {
+    const tokens = generateTokens(payload, accessSecret, refreshSecret, {
+      subject: 'user-42',
+      jwtid: 'jti-1',
+      notBefore: 0,
+    });
+
+    for (const [token, secret] of [
+      [tokens.accessToken, accessSecret],
+      [tokens.refreshToken, refreshSecret],
+    ]) {
+      const claims = jwt.verify(token, secret) as JwtPayload;
+      expect(claims).toMatchObject({ sub: 'user-42', jti: 'jti-1' });
+      expect(claims.nbf).toBe(claims.iat);
+    }
+  });
+
+  test('keeps accessExpiresIn / refreshExpiresIn over a generic expiresIn', () => {
+    const tokens = generateTokens(payload, accessSecret, refreshSecret, {
+      expiresIn: '1y',
+      accessExpiresIn: '1m',
+      refreshExpiresIn: '1h',
+    });
+    const access = jwt.decode(tokens.accessToken) as JwtPayload;
+    const refresh = jwt.decode(tokens.refreshToken) as JwtPayload;
+
+    expect(access.exp! - access.iat!).toBe(60);
+    expect(refresh.exp! - refresh.iat!).toBe(3600);
   });
 
   test('should verify a valid access token', () => {
