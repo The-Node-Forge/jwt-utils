@@ -65,7 +65,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/The-Node-Forge/jwt-utils"
+    "url": "git+https://github.com/The-Node-Forge/jwt-utils.git"
   },
   "keywords": [
     "jwt",
