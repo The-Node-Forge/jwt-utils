@@ -98,4 +98,9 @@ export default [
       '@typescript-eslint/explicit-module-boundary-types': 'off',
     },
   },
+  {
+    // Resolved against the built dist/ and checked by tsc in `npm run test:package`
+    files: ['tests/package/**'],
+    rules: { 'import/no-unresolved': 'off' },
+  },
 ];
