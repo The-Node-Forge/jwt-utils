@@ -147,3 +147,28 @@ describe('Koa Middleware: authenticateToken & authenticateRefreshToken', () => {
     expect(response.status).toBe(403);
   });
 });
+
+describe('Koa Middleware: response status after a valid token', () => {
+  const tokens = generateTokens(
+    { id: '1', role: 'user' },
+    accessSecret,
+    refreshSecret,
+  );
+
+  test.each([
+    ['authenticateToken', authenticateToken(accessSecret), tokens.accessToken],
+    [
+      'authenticateRefreshToken',
+      authenticateRefreshToken(refreshSecret),
+      tokens.refreshToken,
+    ],
+  ])('%s leaves the status to downstream handlers', async (_name, mw, token) => {
+    const unhandled = new Koa().use(mw);
+
+    const response = await request(unhandled.callback())
+      .get('/')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(404);
+  });
+});
