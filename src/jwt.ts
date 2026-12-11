@@ -53,24 +53,27 @@ export function generateTokens(
     );
   }
 
-  const accessExpiresIn: string | number =
-    options?.accessExpiresIn !== undefined ? options.accessExpiresIn : '15m';
+  const {
+    accessExpiresIn = '15m',
+    refreshExpiresIn = '1d',
+    ...signOptions
+  } = options ?? {};
 
-  const refreshExpiresIn: string | number =
-    options?.refreshExpiresIn !== undefined ? options.refreshExpiresIn : '1d';
-
-  const accessToken = jwt.sign(payload, accessSecret, {
-    expiresIn: accessExpiresIn,
+  const shared: SignOptions = {
+    ...signOptions,
     algorithm: options?.algorithm ?? 'HS256',
     audience: options?.audience ?? 'my-app',
     issuer: options?.issuer ?? 'auth-service',
+  };
+
+  const accessToken = jwt.sign(payload, accessSecret, {
+    ...shared,
+    expiresIn: accessExpiresIn,
   } as SignOptions);
 
   const refreshToken = jwt.sign(payload, refreshSecret, {
+    ...shared,
     expiresIn: refreshExpiresIn,
-    algorithm: options?.algorithm ?? 'HS256',
-    audience: options?.audience ?? 'my-app',
-    issuer: options?.issuer ?? 'auth-service',
   } as SignOptions);
 
   return { accessToken, refreshToken };
