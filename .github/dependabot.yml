@@ -6,6 +6,10 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     groups:
+      # plugin and parser must move together; listed first so it wins over minor-and-patch
+      typescript-eslint:
+        patterns:
+          - '@typescript-eslint/*'
       minor-and-patch:
         update-types: [minor, patch]
     # Majors of dev tooling need coordinated upgrades (e.g. TypeScript, ESLint and
